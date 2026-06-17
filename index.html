@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAUNTED PUBS // CENTRAL COMMAND</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #08080d;
+    --bg2:       #0f0f18;
+    --bg3:       #16161f;
+    --border:    rgba(255,255,255,0.07);
+    --border-hi: rgba(255,255,255,0.14);
+    --text:      #e0e0e8;
+    --muted:     #5a5a72;
+    --dim:       #888898;
+    --banshee:   #8b5cf6;
+    --banshee-hi:#a78bfa;
+    --rose:      #e11d48;
+    --rose-hi:   #fb7185;
+    --green:     #10b981;
+    --amber:     #f59e0b;
+    --blue:      #3b82f6;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'Inter', system-ui, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 52px;
+    background: rgba(8,8,13,0.92);
+    border-bottom: 0.5px solid var(--border);
+    backdrop-filter: blur(12px);
+    gap: 1rem;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--banshee) 0%, var(--rose) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .logo-text span {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .status-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-live { background: var(--green); animation: pulse-green 2.4s ease-in-out infinite; }
+  .dot-off  { background: var(--muted); }
+  .dot-warn { background: var(--amber); animation: pulse-amber 2s ease-in-out infinite; }
+
+  @keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    50%       { box-shadow: 0 0 0 4px rgba(16,185,129,0.25); }
+  }
+  @keyframes pulse-amber {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+    50%       { box-shadow: 0 0 0 4px rgba(245,158,11,0.25); }
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  #live-clock {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  #live-clock .time-part {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  /* ── HERO HEADER ── */
+  .hero {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-greeting {
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+
+  .hero-greeting strong {
+    font-weight: 600;
+  }
+
+  .hero-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .hero-sub .accent {
+    color: var(--banshee-hi);
+  }
+
+  /* ── METRICS ROW ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1px;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+    background: var(--border);
+  }
+
+  .metric {
+    background: var(--bg2);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.purple { color: var(--banshee-hi); }
+  .metric-value.red { color: var(--rose-hi); }
+
+  /* ── SECTION GROUPS ── */
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .section-block {}
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  /* ── CARDS GRID ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    background: var(--bg3);
+    border-color: var(--border-hi);
+    transform: translateY(-1px);
+  }
+
+  .card:hover .card-arrow { opacity: 1; }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    border: 0.5px solid transparent;
+  }
+
+  .card-icon.banshee  { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.25); }
+  .card-icon.rose     { background: rgba(225,29,72,0.12);  border-color: rgba(225,29,72,0.25);  }
+  .card-icon.green    { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.25); }
+  .card-icon.blue     { background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.25); }
+  .card-icon.amber    { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.25); }
+  .card-icon.neutral  { background: rgba(255,255,255,0.05); border-color: var(--border); }
+  .card-icon.purple   { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.25);}
+  .card-icon.red      { background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.25);}
+
+  .card-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.03em;
+  }
+
+  .card-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .badge-live   { background: rgba(16,185,129,0.12); color: var(--green); border: 0.5px solid rgba(16,185,129,0.25); }
+  .badge-off    { background: rgba(255,255,255,0.05); color: var(--muted); border: 0.5px solid var(--border); }
+  .badge-warn   { background: rgba(245,158,11,0.12); color: var(--amber); border: 0.5px solid rgba(245,158,11,0.25); }
+  .badge-ready  { background: rgba(139,92,246,0.12); color: var(--banshee-hi); border: 0.5px solid rgba(139,92,246,0.25); }
+  .badge-new    { background: rgba(59,130,246,0.12); color: #93c5fd; border: 0.5px solid rgba(59,130,246,0.25); }
+
+  .card-arrow {
+    font-size: 14px;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+
+  /* ── FULL-WIDTH CARDS ── */
+  .cards.wide .card {
+    grid-column: span 1;
+  }
+
+  /* ── TODO STRIP ── */
+  .todo-strip {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-left: 2px solid var(--amber);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+  }
+
+  .todo-header {
+    padding: 0.75rem 1.2rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .todo-header-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .todo-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .todo-list {
+    list-style: none;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.7rem 1.2rem;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .todo-item:last-child { border-bottom: none; }
+
+  .todo-item .priority {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .p-crit { background: rgba(225,29,72,0.12); color: var(--rose-hi); border: 0.5px solid rgba(225,29,72,0.25); }
+  .p-hi   { background: rgba(245,158,11,0.12); color: var(--amber);   border: 0.5px solid rgba(245,158,11,0.25); }
+  .p-lo   { background: rgba(255,255,255,0.05); color: var(--muted);  border: 0.5px solid var(--border); }
+
+  .todo-item-text strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-left {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .footer-right {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .topbar { padding: 0 1rem; }
+    .topbar-status { display: none; }
+    .main { padding: 1.5rem 1rem 3rem; }
+    .hero-greeting { font-size: 24px; }
+    .cards { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    #live-clock { display: none; }
+  }
+
+  /* ── SCANLINE HEADER ANIMATION ── */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--banshee-hi);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  /* ── GRID OVERRIDE FOR TODO ── */
+  .cards-2 {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">HP</div>
+    <div class="logo-text"><span>Haunted Pubs</span> // Central Command</div>
+  </div>
+
+  <div class="topbar-status">
+    <div class="status-pill">
+      <div class="dot dot-live"></div>
+      Banshee live
+    </div>
+    <div class="status-pill">
+      <div class="dot dot-live"></div>
+      Black Rose live
+    </div>
+    <div class="status-pill">
+      <div class="dot dot-live"></div>
+      Rockboard BR live
+    </div>
+    <div class="status-pill">
+      <div class="dot dot-warn"></div>
+      AI ticker — Anthropic
+    </div>
+    <div class="status-pill">
+      <div class="dot dot-off"></div>
+      Rockboard BL — pending
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div id="live-clock">
+      <span class="time-part" id="clock-time">--:--:--</span>
+      &nbsp;// <span id="clock-date">---</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">// hauntedpubs.co.uk — secured via cloudflare access</div>
+    <h1 class="hero-greeting">Good morning, <strong id="greeting-name">Ed</strong><span class="cursor"></span></h1>
+    <div class="hero-sub">
+      <span id="hero-detail">2 venues active · Rockboard BR live · Rockboard BL <span class="accent">ready to deploy</span> · AI ticker review needed</span>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Venues</div>
+      <div class="metric-value purple">2</div>
+      <div class="metric-sub">Banshee · Black Rose</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Rockboards</div>
+      <div class="metric-value green">1 live</div>
+      <div class="metric-sub">BR active · BL template ready</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Whatson boards</div>
+      <div class="metric-value green">Live</div>
+      <div class="metric-sub">Transitions fixed ✓</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">AI ticker</div>
+      <div class="metric-value amber">Review</div>
+      <div class="metric-sub">Switch to Groq (free)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Firebase rules</div>
+      <div class="metric-value amber">Open</div>
+      <div class="metric-sub">Test mode — lock down</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">YT Quota</div>
+      <div class="metric-value amber">100/day</div>
+      <div class="metric-sub">Apply for increase</div>
+    </div>
+  </div>
+
+  <!-- TODO STRIP -->
+  <div class="todo-strip">
+    <div class="todo-header">
+      <div class="todo-header-label">// action queue</div>
+      <div class="todo-count">6 open items</div>
+    </div>
+    <ul class="todo-list">
+      <li class="todo-item">
+        <span class="priority p-crit">Crit</span>
+        <div class="todo-item-text"><strong>Switch AI ticker to Groq</strong> — Anthropic credits draining. 3 lines in Cloudflare Worker. Free key at console.groq.com</div>
+      </li>
+      <li class="todo-item">
+        <span class="priority p-hi">High</span>
+        <div class="todo-item-text"><strong>Lock Firebase security rules</strong> — still open test mode. Anyone with project ID can read/write</div>
+      </li>
+      <li class="todo-item">
+        <span class="priority p-hi">High</span>
+        <div class="todo-item-text"><strong>Add rate limiting to Rockboard BR</strong> — 3 requests per IP per hour. Stops queue spam on launch night</div>
+      </li>
+      <li class="todo-item">
+        <span class="priority p-hi">High</span>
+        <div class="todo-item-text"><strong>YouTube quota increase</strong> — apply in Google Cloud Console. Both boards hit 100/day ceiling on busy nights</div>
+      </li>
+      <li class="todo-item">
+        <span class="priority p-lo">Todo</span>
+        <div class="todo-item-text"><strong>Deploy Rockboard BL</strong> — template ready. Needs: Banshee Spotify Premium account, Last.fm account, Cloudflare Worker, playlist ID</div>
+      </li>
+      <li class="todo-item">
+        <span class="priority p-lo">Todo</span>
+        <div class="todo-item-text"><strong>Whatson advert upload feature</strong> — static image slides as first-class board pages. Managed from settings.html</div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sections">
+
+    <!-- VENUES -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">// venues</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="cards">
+        <a href="https://banshee.hauntedpubs.co.uk" target="_blank" rel="noopener" class="card">
+          <div class="card-icon banshee">🦇</div>
+          <div class="card-body">
+            <div class="card-name">The Banshee Labyrinth</div>
+            <div class="card-sub">banshee.hauntedpubs.co.uk</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://banshee.hauntedpubs.co.uk/home/" target="_blank" rel="noopener" class="card">
+          <div class="card-icon banshee">⚙️</div>
+          <div class="card-body">
+            <div class="card-name">Banshee Staff Hub</div>
+            <div class="card-sub">rotas · cleaning · end of night</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://blackrose.hauntedpubs.co.uk" target="_blank" rel="noopener" class="card">
+          <div class="card-icon rose">🌹</div>
+          <div class="card-body">
+            <div class="card-name">The Black Rose Tavern</div>
+            <div class="card-sub">blackrose.hauntedpubs.co.uk</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://soundtech.hauntedpubs.co.uk" target="_blank" rel="noopener" class="card">
+          <div class="card-icon green">🔊</div>
+          <div class="card-body">
+            <div class="card-name">Sound Tech</div>
+            <div class="card-sub">soundtech.hauntedpubs.co.uk</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ROCKBOARD -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">// rockboard</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="cards">
+        <a href="https://rockboard.hauntedpubs.co.uk" target="_blank" rel="noopener" class="card">
+          <div class="card-icon rose">🎸</div>
+          <div class="card-body">
+            <div class="card-name">Rockboard BR — Black Rose</div>
+            <div class="card-sub">rockboard.hauntedpubs.co.uk</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://rockboard.hauntedpubs.co.uk/staff.html" target="_blank" rel="noopener" class="card">
+          <div class="card-icon rose">🎛️</div>
+          <div class="card-body">
+            <div class="card-name">Rockboard BR — Staff Panel</div>
+            <div class="card-sub">approve · ban · manage queue</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://rockboard.hauntedpubs.co.uk/board.html" target="_blank" rel="noopener" class="card">
+          <div class="card-icon rose">📺</div>
+          <div class="card-body">
+            <div class="card-name">Rockboard BR — Display</div>
+            <div class="card-sub">leaderboard screen · AI ticker</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://rockboard.hauntedpubs.co.uk/request.html" target="_blank" rel="noopener" class="card">
+          <div class="card-icon rose">🎵</div>
+          <div class="card-body">
+            <div class="card-name">Rockboard BR — Request</div>
+            <div class="card-sub">customer song request page</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://eddrock79.github.io/rockboardBL/" target="_blank" rel="noopener" class="card">
+          <div class="card-icon banshee">🦇</div>
+          <div class="card-body">
+            <div class="card-name">Rockboard BL — Banshee</div>
+            <div class="card-sub">bansheerockboard.hauntedpubs.co.uk</div>
+          </div>
+          <span class="card-badge badge-ready">Template ready</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://eddrock79.github.io/rockboard/" target="_blank" rel="noopener" class="card">
+          <div class="card-icon neutral">📁</div>
+          <div class="card-body">
+            <div class="card-name">Rockboard — Master Template</div>
+            <div class="card-sub">AI paused · clone for new venues</div>
+          </div>
+          <span class="card-badge badge-off">AI paused</span>
+          <span class="card-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- WHATSON -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">// what's on boards</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="cards">
+        <a href="https://banshee.hauntedpubs.co.uk/whatson/" target="_blank" rel="noopener" class="card">
+          <div class="card-icon banshee">📅</div>
+          <div class="card-body">
+            <div class="card-name">Banshee — What's On</div>
+            <div class="card-sub">events · cinema · promotions · prices</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://banshee.hauntedpubs.co.uk/whatson/settings.html" target="_blank" rel="noopener" class="card">
+          <div class="card-icon banshee">⚙️</div>
+          <div class="card-body">
+            <div class="card-name">Banshee — Whatson Settings</div>
+            <div class="card-sub">dwell time · board order · cinema edit</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://banshee.hauntedpubs.co.uk/whatson/board.html?play=1&boards=prices:14,displayboard:20&fx=10" target="_blank" rel="noopener" class="card">
+          <div class="card-icon banshee">🖥️</div>
+          <div class="card-body">
+            <div class="card-name">Banshee — Display Board</div>
+            <div class="card-sub">slow fade transitions · landscape mode</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- DEVOPS / HOMELAB -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">// devops + homelab</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="cards">
+        <a href="https://github.com/eddrock79" target="_blank" rel="noopener" class="card">
+          <div class="card-icon neutral">⌨️</div>
+          <div class="card-body">
+            <div class="card-name">GitHub</div>
+            <div class="card-sub">eddrock79 · all repos</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://dash.cloudflare.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon amber">☁️</div>
+          <div class="card-body">
+            <div class="card-name">Cloudflare</div>
+            <div class="card-sub">workers · DNS · access · tunnels</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://console.firebase.google.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon amber">🔥</div>
+          <div class="card-body">
+            <div class="card-name">Firebase Console</div>
+            <div class="card-sub">rockboard-2b240 · Firestore · rules</div>
+          </div>
+          <span class="card-badge badge-warn">Rules: open</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="http://homeassistant.local:8123" target="_blank" rel="noopener" class="card">
+          <div class="card-icon green">🏠</div>
+          <div class="card-body">
+            <div class="card-name">Home Assistant</div>
+            <div class="card-sub">QLC+ · lighting scenes · automations</div>
+          </div>
+          <span class="card-badge badge-live">LAN</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="http://localhost:5678" target="_blank" rel="noopener" class="card">
+          <div class="card-icon blue">🔄</div>
+          <div class="card-body">
+            <div class="card-name">n8n</div>
+            <div class="card-sub">workflow automation · webhooks</div>
+          </div>
+          <span class="card-badge badge-live">LAN</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="http://localhost:9000" target="_blank" rel="noopener" class="card">
+          <div class="card-icon blue">🐳</div>
+          <div class="card-body">
+            <div class="card-name">Portainer</div>
+            <div class="card-sub">docker · container management</div>
+          </div>
+          <span class="card-badge badge-live">LAN</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://console.groq.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon purple">🤖</div>
+          <div class="card-body">
+            <div class="card-name">Groq Console</div>
+            <div class="card-sub">free AI · switch ticker from Anthropic</div>
+          </div>
+          <span class="card-badge badge-warn">Action needed</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://console.anthropic.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon purple">🧠</div>
+          <div class="card-body">
+            <div class="card-name">Anthropic Console</div>
+            <div class="card-sub">API key · credit balance · workers</div>
+          </div>
+          <span class="card-badge badge-warn">Credits low</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" class="card">
+          <div class="card-icon green">🎧</div>
+          <div class="card-body">
+            <div class="card-name">Spotify Developer</div>
+            <div class="card-sub">apps · BR account · BL pending</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://www.last.fm/user/" target="_blank" rel="noopener" class="card">
+          <div class="card-icon red">🎤</div>
+          <div class="card-body">
+            <div class="card-name">Last.fm</div>
+            <div class="card-sub">scrobbling · now playing data</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ADMIN / CLOUD -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">// admin + cloud</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="cards">
+        <a href="https://outlook.office.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon blue">📧</div>
+          <div class="card-body">
+            <div class="card-name">Outlook</div>
+            <div class="card-sub">email · calendar</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://admin.microsoft.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon blue">🏢</div>
+          <div class="card-body">
+            <div class="card-name">Microsoft 365 Admin</div>
+            <div class="card-sub">DNS · users · domain management</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener" class="card">
+          <div class="card-icon green">📊</div>
+          <div class="card-body">
+            <div class="card-name">Google Sheets</div>
+            <div class="card-sub">rotas · shifts · holiday tracker</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://drive.google.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon green">📁</div>
+          <div class="card-body">
+            <div class="card-name">Google Drive</div>
+            <div class="card-sub">files · docs · shared assets</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://www.dropbox.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon neutral">📦</div>
+          <div class="card-body">
+            <div class="card-name">Dropbox</div>
+            <div class="card-sub">file storage · sharing</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://trello.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon blue">📋</div>
+          <div class="card-body">
+            <div class="card-name">Trello</div>
+            <div class="card-sub">project boards · task management</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://console.cloud.google.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon amber">☁️</div>
+          <div class="card-body">
+            <div class="card-name">Google Cloud Console</div>
+            <div class="card-sub">YouTube API · quota increase ⚠️</div>
+          </div>
+          <span class="card-badge badge-warn">Action needed</span>
+          <span class="card-arrow">↗</span>
+        </a>
+        <a href="https://sites.google.com" target="_blank" rel="noopener" class="card">
+          <div class="card-icon green">🌐</div>
+          <div class="card-body">
+            <div class="card-name">Google Sites</div>
+            <div class="card-sub">internal pages · staff resources</div>
+          </div>
+          <span class="card-badge badge-live">Live</span>
+          <span class="card-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /sections -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">hauntedpubs.co.uk // secured via cloudflare access // push to hub.hauntedpubs.co.uk</div>
+    <div class="footer-right" id="footer-clock"></div>
+  </div>
+
+</main>
+
+<script>
+function greet() {
+  const h = new Date().getHours();
+  const el = document.getElementById('greeting-name');
+  if (!el) return;
+  if (h < 12) return;
+  if (h < 17) el.parentElement.firstChild.textContent = 'Good afternoon, ';
+  else el.parentElement.firstChild.textContent = 'Good evening, ';
+}
+
+function tick() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const d = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+  const ct = document.getElementById('clock-time');
+  const cd = document.getElementById('clock-date');
+  const fc = document.getElementById('footer-clock');
+  if (ct) ct.textContent = t;
+  if (cd) cd.textContent = d;
+  if (fc) fc.textContent = d + ' // ' + t;
+}
+
+greet();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
